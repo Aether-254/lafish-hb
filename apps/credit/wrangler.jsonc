@@ -12,6 +12,11 @@
       "custom_domain": true
     }
   ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
   "vars": {
     "SITE_ORIGIN": "https://hb-dev.abnt.it"
   },
