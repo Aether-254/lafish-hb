@@ -150,6 +150,10 @@
       "binding": "POINTS",
       "service": "hb-dev-points",
       "entrypoint": "Faucet"
+    },
+    {
+      "binding": "JUDGES",
+      "service": "hb-dev-judges"
     }
   ],
   "triggers": {

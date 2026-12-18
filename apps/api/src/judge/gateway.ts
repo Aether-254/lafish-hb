@@ -19,7 +19,14 @@ import type { FetchRecord } from "./session";
 /** Fixed by the 红包's 判定器 when it is made (sandbox.ts). */
 export type GatewayProps = { activityId: string; network: string[] };
 
-const USER_AGENT = "hb.lafi.sh-judge (+https://hb.lafi.sh/help/code)";
+/** Who asks: this site, or hb-dev by its own name. */
+function userAgent(env: ApiBindings) {
+  const origin =
+    env.DEV_FAUCET === "true" && env.APP_ORIGIN
+      ? env.APP_ORIGIN
+      : "https://hb.lafi.sh";
+  return `${new URL(origin).host}-judge (+${origin}/help/code)`;
+}
 
 /** Turned down: why, for the sandbox's fetch() to throw (prelude.mjs). */
 const refuse = (reason: string) =>
@@ -115,7 +122,7 @@ export async function gatewayFetch(
   try {
     const started = Date.now();
     const headers = new Headers(request.headers);
-    headers.set("user-agent", USER_AGENT);
+    headers.set("user-agent", userAgent(env));
     headers.set("x-hb-hongbao", props.activityId);
     // 密钥 (docs/judge-key-design.md §1), each to its own address only, and
     // the site's token (docs/judge-address-design.md §12): never in the
@@ -211,5 +218,23 @@ export async function gatewayFetch(
 export class JudgeGateway extends WorkerEntrypoint<ApiBindings, GatewayProps> {
   override fetch(request: Request) {
     return gatewayFetch(this.env, this.ctx.props, request);
+  }
+}
+
+/**
+ * hb-dev: the same gateway for the judges built into apps/judges, which have
+ * no loopback of their own. Reached only over their service bindings.
+ */
+export class JudgeOutbound extends WorkerEntrypoint<ApiBindings> {
+  judgeFetch(
+    props: GatewayProps,
+    address: string,
+    init: {
+      method: string;
+      headers: [string, string][];
+      body?: Uint8Array<ArrayBuffer>;
+    },
+  ) {
+    return gatewayFetch(this.env, props, new Request(address, init));
   }
 }

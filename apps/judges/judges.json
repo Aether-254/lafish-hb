@@ -1,0 +1,37 @@
+[
+  {
+    "name": "kddb",
+    "id": "c9635560-890f-4cb7-97e0-9a1c9bf10013",
+    "sha256": "aaf9ff0d458eec1be39cf1c079fe2c99b16b72d9de1e5b9918e840bb29b5850d"
+  },
+  {
+    "name": "gomoku",
+    "id": "b9049cc5-664c-491a-8b2b-7a41b0b9512e",
+    "sha256": "9643cd339c0ca0973c0fa770ad2b20577fb97e8d353ffb265133afd6c7379fa7"
+  },
+  {
+    "name": "jieqi",
+    "id": "54e6faa6-ddb1-4fba-babb-3a6a77baf4c5",
+    "sha256": "6396264775acb4f4ca21fc9d9aa045119231dcafe3456be1640743f7ac81df0c"
+  },
+  {
+    "name": "butter",
+    "id": "349d6299-4299-446e-970b-e19b5a5eab3c",
+    "sha256": "a2af5bb9fb3b7c95dadadc74328c06a497970ccfa5497b96c355809b4034e221"
+  },
+  {
+    "name": "crab",
+    "id": "e53d194e-6d48-4378-8148-39e479305196",
+    "sha256": "ed2ef6ecb9c3ba6d3c7ad246e08f4ba0848dd7a14712f1e76c5c6e4e620c5f8e"
+  },
+  {
+    "name": "long-password",
+    "id": "2095c6ed-4d9d-4479-98ab-7b779d925c46",
+    "sha256": "ffeafc53f2a6fbcef6c1193f55eb92813daa04f3d03598fb86cbacb9a50aa0bb"
+  },
+  {
+    "name": "huge-password",
+    "id": "faaff6f7-4b3c-4c0a-b5b6-79bfa22541e8",
+    "sha256": "63d2271adee653f35c6aa369c8da4e9fb915f13c7fa998b866b38f011104aadb"
+  }
+]

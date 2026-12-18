@@ -3,7 +3,7 @@ import type { ApiBindings } from "./env";
 
 export { ActivityDO, MerchantDO } from "./durable-objects";
 // 代码判定联网: the loopback a 联网 红包's 判定器 goes out through.
-export { JudgeGateway } from "./judge/gateway";
+export { JudgeGateway, JudgeOutbound } from "./judge/gateway";
 
 import { handleNoticeBatch } from "./notices/outbox";
 import { handleQueueMessage } from "./queue";
