@@ -1,8 +1,13 @@
 [
   {
     "name": "kddb",
-    "id": "c9635560-890f-4cb7-97e0-9a1c9bf10013",
-    "sha256": "aaf9ff0d458eec1be39cf1c079fe2c99b16b72d9de1e5b9918e840bb29b5850d"
+    "url": "https://raw.githubusercontent.com/LeUKi/kddb/bacc20390158a68449c9a9ca69cfcef42994e34c/judge.js",
+    "sha256": "aaf9ff0d458eec1be39cf1c079fe2c99b16b72d9de1e5b9918e840bb29b5850d",
+    "replace": {
+      "https://hbweb-kddb.lafi.sh/v3/": "https://kddb.hb-dev.abnt.it/v3/",
+      "CFSQ00xzcDu3FDlep34ph5Cd8eLn_0GE2t1QJjMzuhU": "87k7BQmxixJd6Ye3R1ikcZJFbwDH2jlNbTlFEOEbH2I",
+      "h74vR2iiqq_XmAL7Bn_HAQHpKW1WXOt1Q7qtW4gjc48": "aavGrITBg1fAK4QYe0lXyRNFZQmaHfWwtBVQ-9yHaXE"
+    }
   },
   {
     "name": "gomoku",

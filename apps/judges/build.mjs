@@ -28,14 +28,28 @@ const runtime = JSON.parse(
   read(root, "apps/api/src/judge/runtime.generated.json"),
 );
 
+const sha256Of = (text) => createHash("sha256").update(text).digest("hex");
+
+/** A judge from the square (`id`) or, pinned, from its repository (`url`). */
+async function codeOf({ id, url }) {
+  const answer = await fetch(url ?? SQUARE + id);
+  if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
+  return url ? answer.text() : (await answer.json()).judge.version.code;
+}
+
 const sources = await Promise.all(
-  judges.map(async ({ name, id, sha256 }) => {
-    const answer = await fetch(SQUARE + id);
-    if (!answer.ok) throw new Error(`${name}: HTTP ${answer.status}`);
-    const { code } = (await answer.json()).judge.version;
-    const digest = createHash("sha256").update(code).digest("hex");
-    if (digest !== sha256)
-      throw new Error(`${name} has a new version (${digest}): read it first`);
+  judges.map(async (judge) => {
+    let code = await codeOf(judge);
+    if (sha256Of(code) !== judge.sha256)
+      throw new Error(
+        `${judge.name} has a new version (${sha256Of(code)}): read it first`,
+      );
+    // A game this site runs itself: its own page and key.
+    for (const [from, to] of Object.entries(judge.replace ?? {})) {
+      if (code.split(from).length !== 2)
+        throw new Error(`${judge.name}: ${from} is not there once`);
+      code = code.replace(from, to);
+    }
     return code;
   }),
 );
@@ -76,9 +90,9 @@ judges.forEach(({ name }, index) => {
 });
 write("dispatcher", {
   "index.mjs": read(here, "src/dispatcher.mjs"),
-  "judges.generated.json": judges.map(({ name, sha256 }) => ({
+  "judges.generated.json": judges.map(({ name }, index) => ({
     name,
-    sha256,
+    sha256: sha256Of(sources[index]),
     binding: binding(name),
   })),
   "wrangler.json": {

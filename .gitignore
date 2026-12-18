@@ -18,3 +18,4 @@ test-results/
 !.dev.vars.example
 .DS_Store
 apps/judges/.build/
+apps/games/*/.build/
