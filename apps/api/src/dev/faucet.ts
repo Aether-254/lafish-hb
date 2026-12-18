@@ -1,5 +1,6 @@
 // hb-dev only: the faucet of a public test site. Someone signed in takes
-// test 🐟额 and test 三方积分 a few times a day, and joins or leaves PLUS.
+// test 🐟额 and test 三方积分 a few times a day, joins or leaves PLUS, and is
+// signed in at the mock Credit (payments/credit.ts).
 // Everything answers 404 unless DEV_FAUCET is "true", and always on the
 // production site.
 import { Hono } from "hono";
@@ -7,6 +8,7 @@ import { ActivityError } from "../activities/errors";
 import { getOptionalSession, requireProtectedMutation } from "../auth/session";
 import { adjustBalance } from "../balance/ledger";
 import type { ApiBindings, ApiContext } from "../env";
+import { creditOrigin, mockCredit } from "../payments/credit";
 import { faucetPage } from "./page";
 
 /** Each kind: how much at a time, how often a day (Beijing time). */
@@ -68,7 +70,9 @@ async function taking<T>(
 }
 
 async function stateOf(env: ApiBindings, userId: string) {
-  const [used, account, member] = await env.DB.batch<Record<string, unknown>>([
+  const [used, account, member, person] = await env.DB.batch<
+    Record<string, unknown>
+  >([
     env.DB.prepare(
       "SELECT kind,count FROM dev_faucet WHERE user_id=? AND day=?",
     ).bind(userId, today()),
@@ -78,7 +82,9 @@ async function stateOf(env: ApiBindings, userId: string) {
     env.DB.prepare("SELECT 1 FROM balance_members WHERE user_id=?").bind(
       userId,
     ),
+    env.DB.prepare("SELECT external_id FROM users WHERE id=?").bind(userId),
   ]);
+  const linuxDoId = String(person?.results[0]?.external_id ?? "");
   const left = (kind: Kind) =>
     FAUCET[kind].perDay -
     Number(used?.results.find((row) => row.kind === kind)?.count ?? 0);
@@ -95,6 +101,9 @@ async function stateOf(env: ApiBindings, userId: string) {
       left: left("points"),
       open: env.POINTS !== undefined,
     },
+    linuxDoId,
+    account: (await env.POINTS?.account(linuxDoId)) ?? null,
+    credit: mockCredit(env) ? creditOrigin(env) : null,
   };
 }
 
@@ -163,11 +172,32 @@ export const devRoutes = new Hono<ApiContext>()
       .first<{ external_id: string }>();
     if (!row)
       throw new ActivityError(404, "USER_NOT_FOUND", "没有找到你的账号。");
-    const { available, key } = await taking(c.env, user.id, "points", () =>
+    await taking(c.env, user.id, "points", () =>
       issuer.grant(row.external_id, user.username, FAUCET.points.amount * 100),
     );
-    return c.json({
-      ...(await stateOf(c.env, user.id)),
-      account: { available, key },
-    });
+    return c.json(await stateOf(c.env, user.id));
+  })
+  // Who is signed in here, to the mock Credit's /callback with a code.
+  .get("/dev/credit", async (c) => {
+    const state = c.req.query("state") ?? "";
+    const mock = mockCredit(c.env);
+    if (!mock || !/^[\w-]{1,64}$/.test(state)) return c.notFound();
+    const session = await getOptionalSession(c);
+    if (!session)
+      return c.redirect(
+        `/api/auth/login?returnTo=${encodeURIComponent(`/api/dev/credit?state=${state}`)}`,
+      );
+    const row = await c.env.DB.prepare(
+      "SELECT external_id FROM users WHERE id=?",
+    )
+      .bind(session.user.id)
+      .first<{ external_id: string }>();
+    if (!row) return c.notFound();
+    const to = new URL("/callback", mock.origin);
+    to.searchParams.set(
+      "code",
+      await mock.service.signIn(row.external_id, session.user.username),
+    );
+    to.searchParams.set("state", state);
+    return c.redirect(to.href);
   });

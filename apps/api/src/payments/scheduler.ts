@@ -15,6 +15,7 @@ import {
   type PaymentAdapterFactory,
   type PaymentTaskRow,
 } from "./adapter";
+import { creditProtocol, hasCredit } from "./credit";
 import {
   merchantOwnsClientId,
   synchronizeMerchantPaymentIdentities,
@@ -86,7 +87,7 @@ async function runnableTaskSql(env: ApiBindings) {
   const values: string[] = [];
   if (simulatesPayments(env)) conditions.push("+p.mode='simulation'");
   if (
-    env.APP_ENV === "production" &&
+    hasCredit(env) &&
     (policy.networkMode === "live" || policy.networkMode === "verify")
   ) {
     const sendEnabled = allowsRealSending(env, await readPlatformControls(env));
@@ -155,10 +156,7 @@ async function nextDue(
 function defaultAdapterFactory(env: ApiBindings): PaymentAdapterFactory {
   return (mode: PaymentMode) => {
     if (mode === "simulation") return createSimulationPaymentAdapter(env);
-    if (mode === "real")
-      return createRealPaymentAdapter({
-        fetch: (input, init) => fetch(input, init),
-      });
+    if (mode === "real") return createRealPaymentAdapter(creditProtocol(env));
     return null;
   };
 }

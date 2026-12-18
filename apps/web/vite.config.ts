@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { assetCachePlugin } from "./asset-cache.ts";
-import { brandHtmlPlugin } from "./brand-html.ts";
+import { brandHtmlPlugin, mockCreditPlugin } from "./brand-html.ts";
 import {
   buildTimePlugin,
   buildTimeUnixSeconds,
@@ -41,6 +41,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       brandHtmlPlugin(environment === "hb-dev"),
+      environment === "hb-dev" && mockCreditPlugin(),
       buildTimePlugin(builtAtUnixSeconds),
       versionFilePlugin(builtAtUnixSeconds),
       assetCachePlugin(),

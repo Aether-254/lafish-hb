@@ -1,6 +1,7 @@
 import type { CredentialVerification } from "@hb/contracts";
 import type { ApiBindings } from "../env";
 import { decryptString } from "../security/crypto";
+import { creditProtocol } from "./credit";
 import { canVerifyRealCredentials } from "./policy";
 import {
   type RealProtocolOptions,
@@ -94,7 +95,7 @@ export async function beginCredentialVerification(
       );
       result = await verifyRealCredentials(
         { clientId: row.client_id, clientSecret },
-        options ?? { fetch: (input, init) => fetch(input, init) },
+        options ?? creditProtocol(env),
       );
     } catch {
       result = { status: "unavailable", reason: "configuration" };

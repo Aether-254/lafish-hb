@@ -36,6 +36,9 @@ export class Faucet extends WorkerEntrypoint<Env> {
   grant(id: string, username: string, amount: number) {
     return ledgerOf(this.env).grant(id, username, amount);
   }
+  account(id: string) {
+    return ledgerOf(this.env).account(id);
+  }
 }
 
 const json = (body: unknown, status = 200) =>
@@ -194,6 +197,13 @@ export class Ledger extends DurableObject<Env> {
       amount: amountText,
       to: { id: Number(toId) },
     });
+  }
+
+  account(id: string) {
+    return this.one<{ available: string; key: string }>(
+      "SELECT available,key FROM accounts JOIN keys ON account_id=id WHERE id=?",
+      id,
+    );
   }
 
   /** 开户（或找回）、加积分；一个账户一把密钥，再来还是同一把。 */

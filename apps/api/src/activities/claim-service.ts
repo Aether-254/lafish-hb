@@ -44,6 +44,7 @@ import {
   controlsOf,
   type PlatformControls,
   platformControlsStatement,
+  reachesCredit,
   readPlatformControls,
   simulatesPayments,
   stageBalanceHongbao,
@@ -342,9 +343,7 @@ export async function admitClaim(
   )
     throw new ActivityError(
       400,
-      env.APP_ENV === "production" && env.LDC_NETWORK_MODE === "live"
-        ? "REAL_LDC_CLAIMS_PAUSED"
-        : "REAL_LDC_NOT_ENABLED",
+      reachesCredit(env) ? "REAL_LDC_CLAIMS_PAUSED" : "REAL_LDC_NOT_ENABLED",
       "LDC 红包暂时不能领取，已经领到的在红包记录里照常看得到。",
     );
   // 三方积分 paused, resting or retired: stopped before a share is taken
@@ -1401,9 +1400,7 @@ export async function allocateClaimSubmission(
     )
       throw new ActivityError(
         400,
-        env.APP_ENV === "production" && env.LDC_NETWORK_MODE === "live"
-          ? "REAL_LDC_CLAIMS_PAUSED"
-          : "REAL_LDC_NOT_ENABLED",
+        reachesCredit(env) ? "REAL_LDC_CLAIMS_PAUSED" : "REAL_LDC_NOT_ENABLED",
         KEPT_WHILE_PAUSED,
       );
     const claimId = crypto.randomUUID();

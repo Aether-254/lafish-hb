@@ -2,6 +2,7 @@ import type { ApiBindings } from "../env";
 import { allowsRealSending, readPlatformControls } from "../runtime/controls";
 import type { PaymentTaskRow } from "./adapter";
 import { claimBusinessNoSql } from "./business-no";
+import { hasCredit } from "./credit";
 import {
   claimPaymentParameterDigest,
   effectiveClaimPaymentTask,
@@ -551,7 +552,7 @@ export async function realQueryDecision(
   const policy = runtimeRealPolicy(env);
   if (task.source === "claim" || task.source === "withdrawal") {
     if (
-      env.APP_ENV !== "production" ||
+      !hasCredit(env) ||
       (policy.networkMode !== "verify" && policy.networkMode !== "live")
     )
       return { allowed: false, reason: "disabled" };

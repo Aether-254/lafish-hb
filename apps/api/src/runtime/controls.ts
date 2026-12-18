@@ -1,4 +1,5 @@
 import type { ApiBindings } from "../env";
+import { hasCredit } from "../payments/credit";
 
 export type PlatformControls = {
   version: number;
@@ -48,7 +49,7 @@ export function simulatesPayments(env: ApiBindings) {
 }
 
 function live(env: ApiBindings) {
-  return env.APP_ENV === "production" && env.LDC_NETWORK_MODE === "live";
+  return hasCredit(env) && env.LDC_NETWORK_MODE === "live";
 }
 
 /**
@@ -65,7 +66,7 @@ export function stageBalanceHongbao(
   return env.APP_ENV === "staging" && funding === "balance";
 }
 
-/** Real Credit calls of any kind (🐟额 转入 too): production, live network. */
+/** Credit calls of any kind (🐟额 转入 too): production or hb-dev's mock, live network. */
 export function reachesCredit(env: ApiBindings) {
   return live(env);
 }

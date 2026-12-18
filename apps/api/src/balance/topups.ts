@@ -11,9 +11,9 @@ import {
 } from "@hb/contracts";
 import type { ApiBindings } from "../env";
 import { loadMerchantSecret } from "../payments/credentials";
+import { creditProtocol } from "../payments/credit";
 import {
   queryTopupOrder,
-  type RealProtocolOptions,
   submitTopupOrder,
   type TopupQueryResult,
   type TopupSubmitResult,
@@ -67,10 +67,6 @@ export type TopupRow = {
   check_claimed_at: number;
   updated_at: number;
 };
-
-function protocol(): RealProtocolOptions {
-  return { fetch: (input, init) => fetch(input, init) };
-}
 
 export function payableUntil(row: TopupRow) {
   return (row.submitted_at ?? row.created_at) + TOPUP_PAYABLE_MS;
@@ -274,7 +270,7 @@ async function resubmit(
       amountMinor: row.debit_minor,
       returnUrl: row.return_url,
     },
-    protocol(),
+    creditProtocol(env),
   );
   return afterSubmit(env, row, result);
 }
@@ -420,7 +416,7 @@ export async function checkTopup(
         clientSecret: secret,
         businessNo: claimed.business_no,
       },
-      protocol(),
+      creditProtocol(env),
     );
   } catch {
     result = { kind: "unavailable", reason: "network" };

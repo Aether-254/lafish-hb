@@ -9,7 +9,10 @@ export default defineConfig({
       miniflare: {
         d1Databases: { TEST_LEGACY_DB: "hb-test-legacy-migration" },
         bindings: {
-          TEST_MIGRATIONS: await readD1Migrations("./migrations"),
+          // 9xxx turn things on for hb-dev only (its faucet, judges, mock Credit).
+          TEST_MIGRATIONS: (await readD1Migrations("./migrations")).filter(
+            ({ name }) => !name.startsWith("9"),
+          ),
           // Tests must never inherit real OAuth credentials from .dev.vars.
           APP_ORIGIN: "",
           APP_ENV: "local",

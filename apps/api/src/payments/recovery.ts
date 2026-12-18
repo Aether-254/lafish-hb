@@ -16,6 +16,7 @@ import {
   credentialRejectionStatement,
   loadMerchantSecret,
 } from "./credentials";
+import { hasCredit } from "./credit";
 import {
   type EffectivePaymentTaskRow,
   effectiveClaimPaymentTask,
@@ -246,7 +247,7 @@ async function selectTask(env: ApiBindings, merchant: MerchantRow) {
   if (merchant.activeTaskId) return loadTask(env, merchant.activeTaskId);
   const policy = runtimeRealPolicy(env);
   const queryClaims =
-    env.APP_ENV === "production" &&
+    hasCredit(env) &&
     (policy.networkMode === "live" || policy.networkMode === "verify");
   const sendClaims = allowsRealSending(env, await readPlatformControls(env));
   const localAcceptances =

@@ -13,9 +13,9 @@ import {
 } from "@hb/contracts";
 import type { ApiBindings } from "../env";
 import { loadMerchantSecret } from "../payments/credentials";
+import { creditProtocol } from "../payments/credit";
 import {
   queryTopupOrder,
-  type RealProtocolOptions,
   submitTopupOrder,
   type TopupQueryResult,
   type TopupSubmitResult,
@@ -87,10 +87,6 @@ const WITH_USERS = `SELECT c.*,
   FROM balance_checkouts c
   LEFT JOIN users p ON p.id=c.from_user_id
   LEFT JOIN users r ON r.id=c.to_user_id`;
-
-function protocol(): RealProtocolOptions {
-  return { fetch: (input, init) => fetch(input, init) };
-}
 
 export function payableUntil(row: CheckoutRow) {
   return (row.submitted_at ?? row.created_at) + CHECKOUT_PAYABLE_MS;
@@ -356,7 +352,7 @@ async function resubmit(
       amountMinor: row.amount_minor,
       returnUrl: row.return_url,
     },
-    protocol(),
+    creditProtocol(env),
   );
   return afterSubmit(env, row, result, viewerId);
 }
@@ -470,7 +466,7 @@ export async function checkCheckout(
         clientSecret: secret,
         businessNo: claimed.business_no,
       },
-      protocol(),
+      creditProtocol(env),
     );
   } catch {
     result = { kind: "unavailable", reason: "network" };

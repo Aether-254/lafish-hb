@@ -22,9 +22,9 @@ import { makeTransfer, transferAccess } from "../balance/transfers";
 import type { ApiBindings } from "../env";
 import { noticeTip } from "../notices/events";
 import { loadMerchantSecret } from "../payments/credentials";
+import { creditProtocol } from "../payments/credit";
 import {
   queryTopupOrder,
-  type RealProtocolOptions,
   submitTopupOrder,
   type TopupQueryResult,
 } from "../payments/real-protocol";
@@ -103,10 +103,6 @@ const WITH_PEOPLE = `SELECT t.*,c.code AS card_code,c.name AS card_name,c.palett
   LEFT JOIN users p ON p.id=t.tipper_id`;
 
 export type Tipper = { id: string; username: string } | null;
-
-function protocol(): RealProtocolOptions {
-  return { fetch: (input, init) => fetch(input, init) };
-}
 
 /** “打赏 · @看客 · hb.lafi.sh” (a guest's has no name), cut to Credit 站's 64. */
 function orderName(tipperUsername: string | null) {
@@ -391,7 +387,7 @@ async function submitCheckout(
       amountMinor: row.amount_minor,
       returnUrl: row.return_url ?? "",
     },
-    protocol(),
+    creditProtocol(env),
   );
   const now = Date.now();
   if (result.kind === "cashier") {
@@ -558,7 +554,7 @@ export async function checkTip(
         clientSecret: secret,
         businessNo: claimed.business_no ?? "",
       },
-      protocol(),
+      creditProtocol(env),
     );
   } catch {
     result = { kind: "unavailable", reason: "network" };

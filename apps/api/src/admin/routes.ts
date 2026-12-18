@@ -55,6 +55,7 @@ import { createDb } from "../db/client";
 import { activities } from "../db/schema";
 import type { ApiBindings, ApiContext } from "../env";
 import { withPoolLeft } from "../judge/ledger";
+import { hasCredit } from "../payments/credit";
 import { latestSendOf, merchantPaymentDetail } from "../payments/queries";
 import {
   allowsRealClaim,
@@ -423,7 +424,7 @@ async function overview(env: ApiBindings): Promise<AdminOverview> {
     isAdminMaintenanceStale(row, now),
   ).length;
   const liveBlockers = [
-    ...(env.APP_ENV === "production" ? [] : [ADMIN_RUNTIME_BLOCKERS.appEnv]),
+    ...(hasCredit(env) ? [] : [ADMIN_RUNTIME_BLOCKERS.appEnv]),
     ...(env.LDC_NETWORK_MODE === "live"
       ? []
       : [ADMIN_RUNTIME_BLOCKERS.ldcNetworkMode]),

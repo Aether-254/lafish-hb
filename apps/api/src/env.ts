@@ -83,6 +83,9 @@ type ApiEnvVars = {
   TOKEN_STATS_API_TOKEN?: string;
   /** hb-dev's faucet (dev/faucet.ts), and the test issuer it opens accounts at. */
   DEV_FAUCET?: string;
+  /** hb-dev's mock Credit (payments/credit.ts): its service, and where people reach it. */
+  CREDIT?: Fetcher & { signIn(id: string, username: string): Promise<string> };
+  MOCK_CREDIT_ORIGIN?: string;
   /** hb-dev has no LOADER, but a Worker with a few judges built in. */
   JUDGES?: Fetcher;
   /** hb-dev: the 信任等级 signing in asks for; unset asks for none. */
@@ -93,6 +96,7 @@ type ApiEnvVars = {
       username: string,
       amount: number,
     ): Promise<{ available: string; key: string }>;
+    account(id: string): Promise<{ available: string; key: string } | null>;
   };
 };
 

@@ -32,7 +32,7 @@ import { getPublicActivity } from "../activities/service";
 import { findActivity } from "../activities/storage";
 import { requireAuth } from "../auth/session";
 import type { ApiBindings, ApiContext } from "../env";
-import { CREDIT_ORIGIN } from "../payments/real-protocol";
+import { creditOrigin } from "../payments/credit";
 import { copyOf, readSystem } from "../points/systems";
 import { activityObject } from "../runtime/objects";
 import { decryptString, encryptString } from "../security/crypto";
@@ -476,11 +476,11 @@ miniRoutes.get("/mini/live", async (c) => {
 const hopSchema = z.strictObject({ to: z.string().min(1).max(2048) });
 
 /** Where a 中转 may lead: a path on 红包站, or Credit 站 (an 打赏's cashier). */
-function hopTarget(to: string) {
+function hopTarget(env: ApiBindings, to: string) {
   if (to.startsWith("/")) return safeRelativeReturnTo(to) === to ? to : null;
   try {
     const url = new URL(to);
-    return url.origin === CREDIT_ORIGIN && !url.username && !url.password
+    return url.origin === creditOrigin(env) && !url.username && !url.password
       ? url.href
       : null;
   } catch {
@@ -500,7 +500,7 @@ miniRoutes.post(
     const trust = await trustOf(c.env);
     const identity = await identityOf(c, trust);
     const parsed = hopSchema.safeParse(await c.req.json().catch(() => null));
-    const target = parsed.success ? hopTarget(parsed.data.to) : null;
+    const target = parsed.success ? hopTarget(c.env, parsed.data.to) : null;
     if (!target)
       throw new ActivityError(400, "INVALID_HOP", "要打开的地址不对。");
     // One row per person, the last one asked (a sandbox build's too: it

@@ -9,14 +9,15 @@
   "vars": {
     "APP_ORIGIN": "https://hb-dev.abnt.it",
     "APP_ENV": "staging",
-    "LDC_NETWORK_MODE": "disabled",
+    "LDC_NETWORK_MODE": "live",
+    "MOCK_CREDIT_ORIGIN": "https://credit.hb-dev.abnt.it",
     "LDC_ACCEPTANCE_ID": "",
     "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
     "CAP_ORIGIN": "https://cap.hb-dev.abnt.it",
     "CAP_SITE_KEY": "hb-dev",
-    "LDC_STOP_NEW_OPENINGS": "true",
-    "LDC_STOP_NEW_CLAIMS": "true",
-    "LDC_STOP_SENDS": "true",
+    "LDC_STOP_NEW_OPENINGS": "false",
+    "LDC_STOP_NEW_CLAIMS": "false",
+    "LDC_STOP_SENDS": "false",
     "MAINTENANCE_MODE": "false",
     "DO_LOCATION_HINT": "apac",
     "DO_NAME_PREFIX": "",
@@ -150,6 +151,11 @@
       "binding": "POINTS",
       "service": "hb-dev-points",
       "entrypoint": "Faucet"
+    },
+    {
+      "binding": "CREDIT",
+      "service": "hb-dev-credit",
+      "entrypoint": "Site"
     },
     {
       "binding": "JUDGES",
