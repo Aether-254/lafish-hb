@@ -40,6 +40,7 @@ const controlPort = localExperience.enabled
   : 4194;
 // Cap (docs/cap-design.md), on its own origin as in production.
 const capPort = localExperience.enabled ? 4187 : 4188;
+const pointsPort = localExperience.enabled ? 4189 : 4190;
 const localStateRoot = join(root, ".wrangler", "full-app-local-experience");
 const wranglerRequire = createRequire(
   await realpath(join(root, "node_modules/wrangler/package.json")),
@@ -124,6 +125,11 @@ async function main() {
       entryPoints: [join(root, "apps/web/src/worker.ts")],
       outfile: join(temporary, "web.mjs"),
     }),
+    build({
+      ...bundling,
+      entryPoints: [join(root, "apps/points/src/index.ts")],
+      outfile: join(temporary, "points.mjs"),
+    }),
     // Cap (docs/cap-design.md), as apps/cap/wrangler.jsonc bundles it, but
     // with its WebAssembly inlined (no "workerd" condition): no wasm rules.
     build({
@@ -149,9 +155,12 @@ async function main() {
     // 三方积分: HB_FULL_APP_POINTS_ISSUER=http://127.0.0.1:8790 lets the
     // issuer at https://stars.points.test/hb be the local demo issuer
     // (examples/points-issuer).
-    pointsIssuers: process.env.HB_FULL_APP_POINTS_ISSUER
-      ? { "stars.points.test": process.env.HB_FULL_APP_POINTS_ISSUER }
-      : undefined,
+    // Without it, hb-dev's own issuer (apps/points), run below.
+    pointsIssuers: {
+      "stars.points.test":
+        process.env.HB_FULL_APP_POINTS_ISSUER ??
+        `http://127.0.0.1:${pointsPort}`,
+    },
     avatarUrl:
       localExperience.enabled || imageHttps
         ? (role) => localAvatarUrl(origin, role)
@@ -214,6 +223,7 @@ async function main() {
             ENCRYPTION_KEY_VERSION: "full_app",
             PASSWORD_DIGEST_KEY: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
             ADMIN_LINUX_DO_IDS: "730001",
+            DEV_FAUCET: "true",
             // Cloudflare's always-pass test key; Siteverify is the upstream mock.
             TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
             TURNSTILE_SECRET_KEY: "",
@@ -230,7 +240,10 @@ async function main() {
             DO_LOCATION_HINT: process.env.HB_FULL_APP_DO_LOCATION_HINT ?? "",
             DO_NAME_PREFIX: process.env.HB_FULL_APP_DO_NAME_PREFIX ?? "",
           },
-          serviceBindings: { CAP: "hb-full-app-cap" },
+          serviceBindings: {
+            CAP: "hb-full-app-cap",
+            POINTS: { name: "hb-full-app-points", entrypoint: "Faucet" },
+          },
           d1Databases: { DB: "hb-full-app-isolated" },
           // 代码判定红包's sandboxes (apps/api/src/judge/sandbox.ts).
           workerLoaders: { LOADER: {} },
@@ -256,6 +269,17 @@ async function main() {
             },
           },
           outboundService: upstream.fetch,
+        },
+        {
+          name: "hb-full-app-points",
+          modules: true,
+          scriptPath: join(temporary, "points.mjs"),
+          compatibilityDate: "2026-10-03",
+          bindings: { STEP: "100", POINTS_NAME: "测试积分" },
+          durableObjects: {
+            LEDGER: { className: "Ledger", useSQLite: true },
+          },
+          unsafeDirectSockets: [{ host: "127.0.0.1", port: pointsPort }],
         },
         {
           name: "hb-full-app-cap",

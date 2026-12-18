@@ -21,8 +21,10 @@ const builtAtUnixSeconds = buildTimeUnixSeconds();
 export default defineConfig(({ mode }) => {
   const environment =
     mode === "typecheck" ? "local" : (process.env.HB_DEPLOY_ENV ?? "local");
-  if (!["local", "staging", "production"].includes(environment)) {
-    throw new Error("HB_DEPLOY_ENV must be local, staging or production");
+  if (!["local", "staging", "production", "hb-dev"].includes(environment)) {
+    throw new Error(
+      "HB_DEPLOY_ENV must be local, staging, production or hb-dev",
+    );
   }
   const suffix = environment === "local" ? "" : `.${environment}`;
   return {
@@ -38,7 +40,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     plugins: [
-      brandHtmlPlugin(),
+      brandHtmlPlugin(environment === "hb-dev"),
       buildTimePlugin(builtAtUnixSeconds),
       versionFilePlugin(builtAtUnixSeconds),
       assetCachePlugin(),

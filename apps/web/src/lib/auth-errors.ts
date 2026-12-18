@@ -31,6 +31,13 @@ export function authErrorOf(code: string): AuthError {
       tone: "warning",
       unavailable: code === "auth_not_configured",
     };
+  if (code === "trust_level")
+    return {
+      text: "测试站目前只开放给信任等级较高的佬友，你的等级还不够。",
+      refresh: "测试站目前只开放给信任等级较高的佬友。",
+      tone: "warning",
+      unavailable: false,
+    };
   if (code === "invalid_state")
     return {
       text: "登录会话已失效，请重新登录。",

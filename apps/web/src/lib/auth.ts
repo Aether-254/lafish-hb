@@ -157,6 +157,10 @@ export function getAuthErrorMessage(authError: string | null) {
     return "登录会话已失效，请重新登录。";
   }
 
+  if (authError === "trust_level") {
+    return "测试站目前只开放给信任等级较高的佬友，你的等级还不够。";
+  }
+
   if (authError === "auth_failed") {
     return "登录没有完成，请重新尝试。";
   }

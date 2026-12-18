@@ -1,0 +1,57 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "hb-dev-cap",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-03",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "cap.hb-dev.abnt.it",
+      "custom_domain": true
+    }
+  ],
+  "vars": {
+    "CAP_SITES": "[{\"key\":\"hb-dev\",\"name\":\"红包站（hb-dev）\",\"secretHash\":\"7c54db125ffabc68285065d26922bd80409f27edf617d0198dc93f604ca18657\",\"origins\":[\"https://hb-dev.abnt.it\"],\"challengeCount\":100,\"difficulty\":4,\"instrumentation\":true}]",
+    "DO_LOCATION_HINT": "apac"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "CAP_STORE",
+        "class_name": "CapStore"
+      }
+    ]
+  },
+  "exports": {
+    "CapStore": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
+  "ratelimits": [
+    {
+      "name": "PUBLIC_LIMIT",
+      "namespace_id": "7201",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      }
+    }
+  ],
+  "alias": {
+    "esbuild": "./src/absent.ts",
+    "javascript-obfuscator": "./src/absent.ts"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    },
+    "traces": {
+      "enabled": false
+    }
+  }
+}

@@ -236,6 +236,8 @@ async function completeAuthorization(c: Context<ApiContext>) {
   try {
     const token = await exchangeCodeForToken(config, code);
     const profile = await fetchLinuxDoUser(token.accessToken);
+    if (!maySignIn(c.env, profile))
+      return redirectWithAuthError(c, "trust_level");
     const userId = await upsertUser(c.env, profile);
     try {
       await createSession(c, userId);
@@ -380,6 +382,24 @@ export function parseLinuxDoUser(body: unknown): LinuxDoProfile {
     trustLevel,
     silenced: typeof body.silenced === "boolean" ? body.silenced : null,
   };
+}
+
+/**
+ * hb-dev: below DEV_MIN_TRUST_LEVEL nobody signs in but its admins. Unset
+ * (every other deployment), anyone may.
+ */
+export function maySignIn(
+  env: Pick<ApiBindings, "DEV_MIN_TRUST_LEVEL" | "ADMIN_LINUX_DO_IDS">,
+  profile: Pick<LinuxDoProfile, "externalId" | "trustLevel">,
+) {
+  if (!env.DEV_MIN_TRUST_LEVEL) return true;
+  const admins = (env.ADMIN_LINUX_DO_IDS ?? "")
+    .split(",")
+    .map((id) => id.trim());
+  return (
+    admins.includes(profile.externalId) ||
+    (profile.trustLevel ?? 0) >= Number(env.DEV_MIN_TRUST_LEVEL)
+  );
 }
 
 async function upsertUser(env: ApiBindings, profile: LinuxDoProfile) {

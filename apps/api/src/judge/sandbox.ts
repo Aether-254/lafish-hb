@@ -183,6 +183,35 @@ function classify(error: unknown, loading: boolean): SandboxOutcome {
   return { failure: "unavailable", detail };
 }
 
+/**
+ * hb-dev: Workers Free has no Dynamic Workers. The judges it can run are
+ * built into a Worker of their own (apps/judges), found by fingerprint; any
+ * other code does not load, and says why. Without that Worker none does.
+ */
+function builtInJudge(
+  env: ApiBindings,
+  run: Pick<JudgeRun, "fingerprint" | "network">,
+): Pick<Fetcher, "fetch"> {
+  const { network } = run;
+  return {
+    fetch: async (_input: RequestInfo | URL, init?: RequestInit) =>
+      env.JUDGES
+        ? env.JUDGES.fetch(`http://judge/${run.fingerprint}`, {
+            ...init,
+            headers:
+              network?.mode === "live"
+                ? { "x-hb-activity": network.activityId }
+                : {},
+          })
+        : Response.json({
+            error: {
+              kind: "load",
+              detail: "这个测试站还没有接判定器",
+            },
+          }),
+  };
+}
+
 /** This code's Dynamic Worker (a fresh one by `fresh`), its CPU limited. */
 function judgeEntrypoint(
   env: ApiBindings,
@@ -192,6 +221,7 @@ function judgeEntrypoint(
   >,
 ) {
   const protocol = run.protocol ?? JUDGE_PROTOCOL;
+  if (!(env.LOADER as WorkerLoader | undefined)) return builtInJudge(env, run);
   const modules = runtimeModules[protocol];
   if (!modules) throw new Error(`No runtime for protocol ${protocol}`);
   const live = run.network?.mode === "live" ? run.network : null;

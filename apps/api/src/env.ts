@@ -81,6 +81,19 @@ type ApiEnvVars = {
   TOKEN_EVENTS?: AnalyticsEngineDataset;
   TOKEN_STATS_ACCOUNT_ID?: string;
   TOKEN_STATS_API_TOKEN?: string;
+  /** hb-dev's faucet (dev/faucet.ts), and the test issuer it opens accounts at. */
+  DEV_FAUCET?: string;
+  /** hb-dev has no LOADER, but a Worker with a few judges built in. */
+  JUDGES?: Fetcher;
+  /** hb-dev: the 信任等级 signing in asks for; unset asks for none. */
+  DEV_MIN_TRUST_LEVEL?: string;
+  POINTS?: {
+    grant(
+      id: string,
+      username: string,
+      amount: number,
+    ): Promise<{ available: string; key: string }>;
+  };
 };
 
 export type ApiBindings = Omit<CloudflareEnv, keyof ApiEnvVars> & ApiEnvVars;

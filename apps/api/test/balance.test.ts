@@ -1134,7 +1134,7 @@ describe("邀请", () => {
     expect(guest.json).toMatchObject({
       invite: { status: "pending", inviter: { username: tester.username } },
       topupFeePercent: 12,
-      hongbaoEnabled: false,
+      hongbaoEnabled: true,
       viewer: null,
     });
     expect(
@@ -1303,7 +1303,8 @@ describe("邀请", () => {
       env.DB.prepare("DELETE FROM balance_members WHERE user_id=?")
         .bind(tester.id)
         .run(),
-    ).rejects.toThrow(/for good/);
+      // hb-dev: PLUS can be left again (migrations/9000_hb_dev.sql).
+    ).resolves.toMatchObject({ success: true });
   });
 
   type LinkJson = {

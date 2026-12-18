@@ -1,0 +1,169 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "hb-dev-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-03",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "APP_ORIGIN": "https://hb-dev.abnt.it",
+    "APP_ENV": "staging",
+    "LDC_NETWORK_MODE": "disabled",
+    "LDC_ACCEPTANCE_ID": "",
+    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+    "CAP_ORIGIN": "https://cap.hb-dev.abnt.it",
+    "CAP_SITE_KEY": "hb-dev",
+    "LDC_STOP_NEW_OPENINGS": "true",
+    "LDC_STOP_NEW_CLAIMS": "true",
+    "LDC_STOP_SENDS": "true",
+    "MAINTENANCE_MODE": "false",
+    "DO_LOCATION_HINT": "apac",
+    "DO_NAME_PREFIX": "",
+    "LDC_TIMED_DRAW_ENABLED": "false",
+    "STAGE_SIMULATED_PAYMENTS": "false",
+    "DEV_FAUCET": "true",
+    "DEV_MIN_TRUST_LEVEL": "2"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hb-dev",
+      "database_id": "1c9b34a3-a088-44e1-912b-57c1f9f4b9a2",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ACTIVITY_DO",
+        "class_name": "ActivityDO"
+      },
+      {
+        "name": "MERCHANT_DO",
+        "class_name": "MerchantDO"
+      }
+    ]
+  },
+  "exports": {
+    "ActivityDO": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    },
+    "MerchantDO": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
+  "queues": {
+    "producers": [
+      {
+        "binding": "PAYMENT_QUEUE",
+        "queue": "hb-dev-payments"
+      },
+      {
+        "binding": "NOTICE_QUEUE",
+        "queue": "hb-dev-notices"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "hb-dev-payments",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 5,
+        "dead_letter_queue": "hb-dev-payments-dlq"
+      },
+      {
+        "queue": "hb-dev-notices",
+        "max_batch_size": 20,
+        "max_batch_timeout": 5,
+        "max_retries": 10,
+        "max_concurrency": 1
+      }
+    ]
+  },
+  "ratelimits": [
+    {
+      "name": "OPEN_API_READS",
+      "namespace_id": "7101",
+      "simple": {
+        "limit": 600,
+        "period": 60
+      }
+    },
+    {
+      "name": "JUDGE_FILLS",
+      "namespace_id": "7102",
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
+    },
+    {
+      "name": "TOKEN_READS",
+      "namespace_id": "7103",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    },
+    {
+      "name": "TOKEN_SQUARE",
+      "namespace_id": "7104",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    },
+    {
+      "name": "TOKEN_CLAIMS",
+      "namespace_id": "7105",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    },
+    {
+      "name": "TOKEN_IDENTITY",
+      "namespace_id": "7106",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    },
+    {
+      "name": "OUTBOUND_CHECKS",
+      "namespace_id": "7107",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    }
+  ],
+  "services": [
+    {
+      "binding": "CAP",
+      "service": "hb-dev-cap"
+    },
+    {
+      "binding": "POINTS",
+      "service": "hb-dev-points",
+      "entrypoint": "Faucet"
+    }
+  ],
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    },
+    "traces": {
+      "enabled": false
+    }
+  }
+}

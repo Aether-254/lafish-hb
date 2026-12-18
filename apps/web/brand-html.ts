@@ -10,7 +10,10 @@ import { siteMoveScript } from "./src/lib/site-move.ts";
  * their place), and its redirect away from an old address from
  * src/lib/site-move.ts.
  */
-export function brandHtmlPlugin(): Plugin {
+const TEST_SITE_BAR = `<nav aria-label="测试站" style="position:fixed;left:8px;bottom:8px;z-index:60;padding:4px 10px;border-radius:999px;background:#1c1917;color:#fff;font:12px/1.5 system-ui">测试站 · <a href="/api/dev/faucet" style="color:inherit">水龙头</a> · <a href="https://github.com/Aether-254/lafish-hb/tree/hb-dev" style="color:inherit">源码</a></nav>`;
+
+/** `testSite` (hb-dev) adds a bar with the faucet and this build's source. */
+export function brandHtmlPlugin(testSite = false): Plugin {
   return {
     name: "hb-brand-html",
     transformIndexHtml: {
@@ -23,7 +26,9 @@ export function brandHtmlPlugin(): Plugin {
           "<!--site-move-->": siteMoveScript(),
         }))
           result = result.replaceAll(placeholder, value);
-        return result;
+        return testSite
+          ? result.replace("</body>", `${TEST_SITE_BAR}</body>`)
+          : result;
       },
     },
   };

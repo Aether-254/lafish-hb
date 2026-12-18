@@ -16,6 +16,7 @@ import { creditVerifyRoutes } from "./balance/credit-verify-routes";
 import { RateLimitedError, RequestIssuesError } from "./balance/errors";
 import { openRoutes } from "./balance/open-routes";
 import { balanceRoutes } from "./balance/routes";
+import { devRoutes } from "./dev/faucet";
 import { discoveryRoutes } from "./discovery/routes";
 import type { ApiContext } from "./env";
 import { judgeRoutes } from "./judge/routes";
@@ -169,3 +170,5 @@ export type AppType = typeof app;
 // 在看人数's card (docs/viewer-stats-design.md §3), the same way.
 (app as unknown as Hono<ApiContext>).route("/api", viewerRoutes);
 (app as unknown as Hono<ApiContext>).route("/api", siteRoutes);
+// hb-dev's faucet (dev/faucet.ts): 404 unless DEV_FAUCET is "true".
+(app as unknown as Hono<ApiContext>).route("/api", devRoutes);
